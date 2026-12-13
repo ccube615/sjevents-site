@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { slug: string; title: string; date?: string; count: number; cover?: { src: ImageMetadata }; i?: number }
+const { slug, title, date, count, cover, i = 0 } = Astro.props;
+const hue = (i * 57 + 300) % 360;
+---
+<a class="album reveal" href={`/gallery/${slug}`} style={`--h:${hue}`}>
+  <div class="media">
+    {cover
+      ? <Image src={cover.src} alt={`${title} by SJ Events`} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+      : <div class="placeholder" aria-hidden="true"><span>SJ</span></div>}
+  </div>
+  <div class="meta">
+    <h3>{title}</h3>
+    <p>{date ? `${date} · ` : ''}{count > 0 ? `${count} photo${count === 1 ? '' : 's'}` : 'Photos coming soon'}</p>
+  </div>
+</a>
+<style>
+  .album { display: block; text-decoration: none; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); transition: transform .3s ease, border-color .3s ease; }
+  .album:hover { transform: translateY(-4px); border-color: hsla(var(--h), 90%, 65%, .5); }
+  .media { aspect-ratio: 4 / 3; overflow: hidden; }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .album:hover .media img { transform: scale(1.05); }
+  .placeholder {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background:
+      radial-gradient(circle at 25% 30%, hsla(var(--h), 95%, 60%, .55), transparent 55%),
+      radial-gradient(circle at 80% 75%, hsla(calc(var(--h) + 70), 95%, 60%, .45), transparent 55%),
+      #0b0912;
+  }
+  .placeholder span { font-family: var(--display); font-weight: 800; font-size: 3rem; color: rgba(255,255,255,.14); letter-spacing: .05em; }
+  .meta { padding: 1.1rem 1.25rem 1.3rem; }
+  .meta p { margin: .35rem 0 0; color: var(--muted); font-size: .88rem; }
+</style>

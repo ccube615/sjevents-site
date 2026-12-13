@@ -1,0 +1,65 @@
+---
+import Logo from './Logo.astro';
+const links = [
+  { href: '/#about', label: 'About' },
+  { href: '/#parties', label: 'Parties' },
+  { href: '/#host', label: 'Host an Event' },
+  { href: '/gallery', label: 'Gallery' },
+  { href: '/#contact', label: 'Contact' },
+];
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" aria-label="SJ Events home" class="home"><Logo /></a>
+    <nav aria-label="Main">
+      <ul class="links" id="nav-links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <button class="menu" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    transition: background .3s ease, border-color .3s ease;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.scrolled, .site-header.open { background: rgba(7, 6, 11, .82); backdrop-filter: blur(14px); border-color: var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .home { text-decoration: none; }
+  .links { list-style: none; display: flex; gap: 2rem; margin: 0; padding: 0; }
+  .links a {
+    text-decoration: none; font-size: .78rem; font-family: var(--display);
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted); transition: color .2s;
+  }
+  .links a:hover { color: var(--text); }
+  .menu { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; }
+  .menu span { position: absolute; left: 10px; right: 10px; height: 2px; background: var(--text); transition: transform .25s ease; }
+  .menu span:first-child { top: 17px; } .menu span:last-child { top: 25px; }
+  .open .menu span:first-child { transform: translateY(4px) rotate(45deg); }
+  .open .menu span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  @media (max-width: 860px) {
+    .menu { display: block; }
+    .links {
+      position: fixed; inset: 72px 0 auto; flex-direction: column; gap: 0;
+      background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 30px 60px rgba(0,0,0,.6);
+      padding: .5rem 1.25rem 1.5rem; display: none;
+    }
+    .open .links { display: flex; }
+    .links a { display: block; padding: 1rem 0; font-size: .9rem; border-bottom: 1px solid var(--line); color: var(--text); }
+  }
+</style>
+<script>
+  const header = document.querySelector('.site-header')!;
+  const btn = header.querySelector('.menu')!;
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  btn.addEventListener('click', () => {
+    const open = header.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  header.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', () => {
+    header.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+  }));
+</script>

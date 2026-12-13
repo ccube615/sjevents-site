@@ -1,0 +1,118 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getAlbums } from '../../data/gallery';
+
+export function getStaticPaths() {
+  return getAlbums().map((album) => ({ params: { slug: album.slug }, props: { album } }));
+}
+const { album } = Astro.props;
+const all = album.photos;
+const full = await Promise.all(all.map((p) => getImage({ src: p.src, width: 1800, format: 'webp' })));
+const others = getAlbums().filter((a) => a.slug !== album.slug);
+---
+<Base title={`${album.title} | SJ Events Gallery`} description={`Photos from ${album.title} by SJ Events in Nashville.`}>
+  <section class="page">
+    <div class="wrap">
+      <a class="back" href="/gallery">← All albums</a>
+      <div class="section-head">
+        <p class="eyebrow">{[album.date, album.venue].filter(Boolean).join(' · ') || 'Gallery'}</p>
+        <h1>{album.title}</h1>
+        {album.blurb && <p>{album.blurb}</p>}
+      </div>
+
+      {all.length === 0 ? (
+        <div class="empty card">
+          <p>Photos from this night are on their way.</p>
+          <a class="btn btn-ghost" href="/gallery">Browse other nights</a>
+        </div>
+      ) : (
+        <div class="masonry">
+          {all.map((p, i) => (
+            <button class="shot" data-i={i} aria-label={`Open photo ${i + 1}`}>
+              <Image src={p.src} alt={`${album.title}, photo ${i + 1}`} widths={[480, 800]} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px" loading={i < 6 ? 'eager' : 'lazy'} />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {others.length > 0 && (
+        <nav class="more" aria-label="Other albums">
+          <p class="eyebrow">More nights</p>
+          <ul>{others.map((o) => <li><a href={`/gallery/${o.slug}`}>{o.title}</a></li>)}</ul>
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <img alt="" />
+    <button class="lb-close" aria-label="Close">✕</button>
+    <button class="lb-prev" aria-label="Previous photo">‹</button>
+    <button class="lb-next" aria-label="Next photo">›</button>
+    <span class="lb-count"></span>
+  </dialog>
+  <script is:inline type="application/json" id="lb-data" set:html={JSON.stringify(full.map((f) => f.src))}></script>
+</Base>
+
+<style>
+  .page { padding-top: 8.5rem; }
+  .back { display: inline-block; margin-bottom: 2rem; color: var(--muted); text-decoration: none; font-size: .9rem; }
+  .back:hover { color: var(--text); }
+  h1 { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 800; }
+  .masonry { columns: 3 320px; column-gap: 1rem; }
+  .shot { display: block; width: 100%; padding: 0; margin: 0 0 1rem; border: 0; background: var(--bg-2); border-radius: 14px; overflow: hidden; cursor: zoom-in; break-inside: avoid; }
+  .shot img { width: 100%; height: auto; transition: transform .5s ease, filter .3s; }
+  .shot:hover img { transform: scale(1.03); filter: brightness(1.08); }
+  .empty { padding: 3rem 2rem; text-align: center; }
+  .empty p { color: var(--muted); margin: 0 0 1.5rem; font-size: 1.1rem; }
+  .more { margin-top: 5rem; border-top: 1px solid var(--line); padding-top: 2.5rem; }
+  .more ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .7rem; }
+  .more a { display: inline-block; padding: .6rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: .9rem; color: var(--muted); }
+  .more a:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
+
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5, 4, 9, .96); }
+  .lightbox[open] { display: grid; place-items: center; }
+  .lightbox::backdrop { background: transparent; }
+  .lightbox img { max-width: 94vw; max-height: 86dvh; object-fit: contain; border-radius: 8px; }
+  .lightbox button { position: absolute; background: rgba(255,255,255,.08); border: 1px solid var(--line); color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; display: grid; place-items: center; }
+  .lightbox button:hover { background: rgba(255,255,255,.16); }
+  .lb-close { top: 1rem; right: 1rem; font-size: 1.1rem !important; }
+  .lb-prev { left: 1rem; top: 50%; translate: 0 -50%; }
+  .lb-next { right: 1rem; top: 50%; translate: 0 -50%; }
+  .lb-count { position: absolute; bottom: 1.2rem; left: 50%; translate: -50% 0; color: var(--muted); font-size: .85rem; letter-spacing: .1em; }
+  @media (max-width: 600px) { .lb-prev, .lb-next { top: auto; bottom: 1rem; translate: none; } }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox');
+  const dataEl = document.getElementById('lb-data');
+  if (dlg && dataEl) {
+    const srcs: string[] = JSON.parse(dataEl.textContent || '[]');
+    const img = dlg.querySelector('img')!;
+    const count = dlg.querySelector('.lb-count')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + srcs.length) % srcs.length;
+      img.src = srcs[i];
+      count.textContent = `${i + 1} / ${srcs.length}`;
+    };
+    document.querySelectorAll<HTMLButtonElement>('.shot').forEach((b) =>
+      b.addEventListener('click', () => { show(Number(b.dataset.i)); dlg.showModal(); }));
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!dlg.open) return;
+      if (e.key === 'ArrowRight') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+    let x0 = 0;
+    dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    });
+  }
+</script>

@@ -1,0 +1,25 @@
+---
+import Logo from './Logo.astro';
+import { contact } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap row">
+    <Logo />
+    <p class="muted">Nashville, Tennessee</p>
+    <ul>
+      {contact.instagram && <li><a href={`https://instagram.com/${contact.instagram}`} rel="noopener" target="_blank">Instagram</a></li>}
+      {contact.facebook && <li><a href={contact.facebook} rel="noopener" target="_blank">Facebook</a></li>}
+      {contact.email && <li><a href={`mailto:${contact.email}`}>Email</a></li>}
+    </ul>
+  </div>
+  <div class="wrap fine muted">© {year} SJ Events. All rights reserved.</div>
+</footer>
+<style>
+  footer { border-top: 1px solid var(--line); padding: 3rem 0 2rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
+  .row p { margin: 0; font-size: .9rem; }
+  ul { list-style: none; display: flex; gap: 1.5rem; margin: 0; padding: 0; }
+  ul a { text-decoration: none; color: var(--muted); font-size: .9rem; } ul a:hover { color: var(--text); }
+  .fine { font-size: .8rem; margin-top: 2rem; }
+</style>
