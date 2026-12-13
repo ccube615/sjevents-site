@@ -1,19 +1,11 @@
 ---
+// SJ Events official logo (vectorized from the brand PNG). Inherits text color.
+import svg from '../../public/brand/sj-events-logo.svg?raw';
 interface Props { size?: number }
 const { size = 1 } = Astro.props;
 ---
-<span class="logo" style={`--s:${size}`}>
-  <span class="mark">SJ</span><span class="word">EVENTS</span>
-</span>
-<style>
-  .logo { display: inline-flex; align-items: center; gap: calc(.55rem * var(--s)); font-family: var(--display); }
-  .mark {
-    display: grid; place-items: center;
-    width: calc(2.3rem * var(--s)); height: calc(2.3rem * var(--s));
-    border-radius: calc(.7rem * var(--s));
-    background: var(--grad);
-    font-weight: 800; font-size: calc(.95rem * var(--s)); color: #fff;
-    box-shadow: 0 0 24px rgba(255, 43, 214, .45);
-  }
-  .word { font-weight: 600; font-size: calc(.85rem * var(--s)); letter-spacing: .34em; }
+<span class="sj-logo" style={`--s:${size}`}><Fragment set:html={svg} /></span>
+<style is:global>
+  .sj-logo { display: inline-flex; align-items: center; color: #fff; height: calc(2.6rem * var(--s)); line-height: 0; }
+  .sj-logo svg { height: 100%; width: auto; display: block; }
 </style>
