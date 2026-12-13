@@ -10,6 +10,7 @@ const year = new Date().getFullYear();
     <ul>
       {contact.instagram && <li><a href={`https://instagram.com/${contact.instagram}`} rel="noopener" target="_blank">Instagram</a></li>}
       {contact.facebook && <li><a href={contact.facebook} rel="noopener" target="_blank">Facebook</a></li>}
+      {contact.phone && <li><a href={`tel:+1${contact.phone.replace(/\D/g, '')}`}>{contact.phone}</a></li>}
       {contact.email && <li><a href={`mailto:${contact.email}`}>Email</a></li>}
     </ul>
   </div>

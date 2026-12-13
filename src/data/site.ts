@@ -1,7 +1,7 @@
 // Contact details shown on the site. Leave a field empty to hide it.
 export const contact = {
   email: 'suri@sjevents.vip',
-  phone: '',      // e.g. '+1 615 555 0100' (display form)
+  phone: '(615) 200-8774',
   instagram: '',  // handle without @, e.g. 'sjevents'
   facebook: '',   // full URL
 };

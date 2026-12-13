@@ -124,7 +124,7 @@ const marquee = [...venues, ...venues];
       <p class="lead">Planning a private event, or want to work with us? Reach out and tell us about the night you have in mind.</p>
       <div class="contact-links">
         {contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>{contact.email}</a>}
-        {contact.phone && <a class="btn btn-ghost" href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a>}
+        {contact.phone && <a class="btn btn-ghost" href={`tel:+1${contact.phone.replace(/\D/g, '')}`}>{contact.phone}</a>}
         {contact.instagram && <a class="btn btn-ghost" href={`https://instagram.com/${contact.instagram}`} target="_blank" rel="noopener">@{contact.instagram}</a>}
         {!contact.email && !contact.phone && !contact.instagram && <span class="pill">Contact details coming soon</span>}
       </div>
