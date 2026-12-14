@@ -1,12 +1,61 @@
 ---
 interface Party { name: string; line: string; hue: number; month: number; day: number; when: string }
-interface Props { parties: Party[] }
-const { parties } = Astro.props;
+interface Pool { name: string; when: string; line: string; venues: string[] }
+interface Props { parties: Party[]; pool: Pool }
+const { parties, pool } = Astro.props;
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixed(2);
+const pct = (month: number, day: number): number => ((month - 1) + (day - 1) / 31) / 12 * 100;
+const pos = (p: Party) => pct(p.month, p.day).toFixed(2);
+
+// The year line has three lanes: the signature parties (big dots), the weekly pool
+// parties (one small dot a week through the summer) and private events (small dots
+// spread over the year). The two small-dot lanes show how full the year is; they are
+// not exact dates.
+const weekly = (startMonth: number, startDay: number, endMonth: number, endDay: number): number[] => {
+  const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const res: number[] = [];
+  let m = startMonth;
+  let d = startDay;
+  while (m < endMonth || (m === endMonth && d <= endDay)) {
+    res.push(pct(m, d));
+    d += 7;
+    const len = daysInMonth[m - 1] ?? 31;
+    if (d > len) { d -= len; m++; }
+  }
+  return res;
+};
+const scatter = (count: number, avoid: number[], minGap: number, seed: number): number[] => {
+  const mulberry32 = (a: number) => () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const rand = mulberry32(seed);
+  const accepted: number[] = [];
+  let attempts = 0;
+  while (accepted.length < count && attempts < count * 60) {
+    const cand = 1 + rand() * 98;
+    if ([...avoid, ...accepted].every((v) => Math.abs(cand - v) >= minGap)) accepted.push(cand);
+    attempts++;
+  }
+  return accepted.sort((a, b) => a - b);
+};
+const poolAt = weekly(5, 23, 9, 5);
+const p0 = poolAt[0] ?? 0;
+const p1 = poolAt[poolAt.length - 1] ?? 100;
+const privAt = scatter(48, [], 1.1, 7);
 ---
 <div class="yearline reveal" data-yearline>
-  <p class="next">Next up: <b data-next>{parties[0]?.name ?? ''}</b> <span data-next-when></span></p>
+  <div class="head">
+    <p class="next">Next up: <b data-next>{parties[0]?.name ?? ''}</b> <span data-next-when></span></p>
+    <ul class="key">
+      <li class="k-sig">Signature parties</li>
+      <li class="k-pool">Weekly pool parties</li>
+      <li class="k-priv">Private events</li>
+    </ul>
+  </div>
   <div class="track">
     <div class="rail"></div>
     <div class="now" aria-hidden="true"><span>Today</span></div>
@@ -16,6 +65,12 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
         <span class="dot"></span>
       </button>
     ))}
+    <button type="button" class="lane pool-lane" data-pool style={`left:${p0.toFixed(2)}%; width:${(p1 - p0).toFixed(2)}%`} aria-label={`${pool.name}: weekly, ${pool.when.toLowerCase()}`}>
+      {poolAt.map((x, k) => <i style={`left:${(((x - p0) / (p1 - p0)) * 100).toFixed(2)}%; --k:${k}`}></i>)}
+    </button>
+    <div class="lane priv-lane" aria-hidden="true">
+      {privAt.map((x, k) => <i style={`left:${x.toFixed(2)}%; --k:${k}; --y:${((k * 37) % 11) - 5}px`} class:list={[k % 3 === 0 && 'big', k % 5 === 2 && 'pink', k % 7 === 4 && 'violet']}></i>)}
+    </div>
     <ol class="months" aria-hidden="true">
       {months.map((m) => <li><span class="full">{m}</span><span class="short">{m[0]}</span></li>)}
     </ol>
@@ -30,6 +85,17 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
       <p>{p.line}</p>
     </article>
   ))}
+  <article class="party card wide reveal" data-i="pool" style="--h:188">
+    <div>
+      <span class="num">Weekly</span>
+      <h3>{pool.name}</h3>
+      <p>{pool.line}</p>
+    </div>
+    <ul class="at">
+      {pool.venues.map((v) => <li>{v}</li>)}
+    </ul>
+    <span class="when">{pool.when}</span>
+  </article>
 </div>
 
 <style>
@@ -38,13 +104,19 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
     padding: clamp(1.2rem, 3vw, 2rem) clamp(1.4rem, 3vw, 2.2rem) 1.2rem;
     border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.02);
   }
-  .next { margin: 0 0 2.8rem; font-family: var(--display); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .6rem 2rem; margin-bottom: 2.8rem; }
+  .key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; font-size: .78rem; color: var(--muted); }
+  .key li { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+  .key li::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--grad); }
+  .key .k-pool::before { width: 6px; height: 6px; background: hsl(188 95% 60%); }
+  .key .k-priv::before { width: 4px; height: 4px; background: rgba(255,255,255,.6); }
+  .next { margin: 0; font-family: var(--display); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .next b { color: var(--text); font-weight: 600; }
   .next [data-next-when] { color: var(--cyan); white-space: nowrap; }
-  .track { position: relative; height: 74px; margin-inline: 10px; }
+  .track { position: relative; height: 116px; margin-inline: 10px; }
   .rail { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: rgba(255,255,255,.12); }
   .now {
-    position: absolute; top: -6px; left: calc(var(--now, 0) * 100%); width: 2px; height: 40px; margin-left: -1px;
+    position: absolute; top: -6px; left: calc(var(--now, 0) * 100%); width: 2px; height: 88px; margin-left: -1px;
     background: var(--cyan); opacity: 0; transition: opacity .6s;
   }
   .yearline.ready .now { opacity: .9; }
@@ -73,8 +145,23 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
   .node:hover .dot, .node:focus-visible .dot, .node.active .dot { transform: scale(1.45); }
   .node.next .dot { width: 18px; height: 18px; }
   .node.next .dot::after { animation-duration: 1.4s; }
+  /* The two small-dot lanes under the signature rail */
+  .lane { position: absolute; height: 28px; padding: 0; border: 0; background: none; }
+  .lane i { position: absolute; top: 50%; border-radius: 50%; transition: transform .5s cubic-bezier(.2,.7,.2,1); transition-delay: calc(500ms + var(--k) * 18ms); }
+  :global(.js) .yearline:not(.in) .lane i { transform: scale(0); }
+  .pool-lane { top: 32px; cursor: pointer; border-radius: 999px; }
+  .pool-lane::before { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 14px; margin-top: -7px; border-radius: 999px; background: hsla(188, 95%, 60%, .1); border: 1px solid hsla(188, 95%, 60%, .22); transition: background .3s, border-color .3s; }
+  .pool-lane:hover::before, .pool-lane:focus-visible::before, .pool-lane.active::before { background: hsla(188, 95%, 60%, .22); border-color: hsla(188, 95%, 60%, .6); }
+  .pool-lane:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .pool-lane i { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: hsl(188 95% 62%); animation: yl-wave 2.8s ease-in-out infinite; animation-delay: calc(var(--k) * .14s); }
+  @keyframes yl-wave { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  .priv-lane { top: 56px; left: 0; right: 0; pointer-events: none; }
+  .priv-lane i { width: 4px; height: 4px; margin: -2px 0 0 -2px; background: rgba(255,255,255,.5); translate: 0 var(--y); }
+  .priv-lane i.big { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: rgba(255,255,255,.75); }
+  .priv-lane i.pink { background: hsla(312, 100%, 68%, .85); }
+  .priv-lane i.violet { background: hsla(258, 90%, 72%, .9); }
   .months {
-    list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 40px;
+    list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 84px;
     display: grid; grid-template-columns: repeat(12, 1fr);
     font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
   }
@@ -88,6 +175,9 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
     /* Christmas and NYE sit ~14px apart on a phone: narrow hit boxes so both can be tapped */
     .node { width: 14px; margin-left: -7px; }
     .node.next .dot { width: 14px; height: 14px; }
+    .pool-lane i { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+    .pool-lane::before { left: -5px; right: -5px; }
+    .priv-lane i, .priv-lane i.big { width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; }
   }
 
   .parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -108,8 +198,16 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
   .when { float: right; position: relative; font-family: var(--display); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: hsl(var(--h) 95% 74%); }
   .party h3 { margin: 2.4rem 0 .6rem; font-size: 1.3rem; position: relative; }
   .party p { margin: 0; color: var(--muted); font-size: .97rem; position: relative; }
+  /* The pool parties card runs the full width under the six */
+  .wide { grid-column: 1 / -1; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2.5rem; padding-right: clamp(1.8rem, 12vw, 9rem); }
+  .wide h3 { margin-top: 1.1rem; }
+  .wide .when { position: absolute; top: 1.8rem; right: 1.8rem; float: none; }
+  .at { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; position: relative; }
+  .at li { border: 1px solid hsla(188, 95%, 60%, .35); border-radius: 999px; padding: .4rem .95rem; font-size: .88rem; background: hsla(188, 95%, 60%, .07); }
+  @media (max-width: 600px) { .wide { padding-right: 1.8rem; } }
   @media (prefers-reduced-motion: reduce) {
     .dot, .party, .party::before, .party::after { transition: none; }
+    .lane i { transform: none !important; transition: none; }
   }
 </style>
 
@@ -145,7 +243,9 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
     const list = root.nextElementSibling;
     const cardFor = (i: string | undefined) => list?.querySelector<HTMLElement>(`.party[data-i="${i}"]`) ?? null;
     const nodeFor = (i: string | undefined) => root.querySelector<HTMLElement>(`.node[data-i="${i}"]`);
+    const band = root.querySelector<HTMLElement>('[data-pool]');
     const activate = (i: string | undefined, on: boolean) => {
+      if (i === 'pool') band?.classList.toggle('active', on);
       nodeFor(i)?.classList.toggle('active', on);
       cardFor(i)?.classList.toggle('active', on);
     };
@@ -160,6 +260,18 @@ const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixe
         activate(i, true);
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         cardFor(i)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      });
+    }
+    if (band) {
+      band.addEventListener('pointerenter', () => activate('pool', true));
+      band.addEventListener('focus', () => activate('pool', true));
+      band.addEventListener('pointerleave', () => activate('pool', false));
+      band.addEventListener('blur', () => activate('pool', false));
+      band.addEventListener('click', () => {
+        nodes.forEach((n) => activate(n.dataset.i, false));
+        activate('pool', true);
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        cardFor('pool')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
       });
     }
     list?.querySelectorAll<HTMLElement>('.party').forEach((card) => {
