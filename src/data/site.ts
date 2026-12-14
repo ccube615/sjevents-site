@@ -11,7 +11,7 @@ export const venues = [
   'JW Marriott',
   'The Westin',
   'W Nashville',
-  'Bar 1230',
+  'The Twelve Thirty Club',
   'The Hampton Social',
   'Karma',
   'Scene Nightclub',

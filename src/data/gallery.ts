@@ -9,7 +9,7 @@ export const albums: Album[] = [
   { slug: 'christmas-and-cocktails-2025', title: 'Christmas & Cocktails', date: 'December 2025' },
   { slug: 'memorial-day-pool-party-2023', title: 'Memorial Day Pool Party', date: 'May 2023', venue: 'Virgin Hotels Nashville' },
   { slug: 'bar-east-rooftop-2023', title: 'Bar East Rooftop', date: 'April 2023', venue: 'Bar East' },
-  { slug: '12-30-club-brunch-2023', title: '12 30 Club Brunch', date: 'April 2023', venue: '12 30 Club' },
+  { slug: '12-30-club-brunch-2023', title: 'The Twelve Thirty Club Brunch', date: 'April 2023', venue: 'The Twelve Thirty Club' },
   { slug: 'hotel-fraye-soft-launch', title: 'Hotel Fraye Soft Launch', date: 'January 2023', venue: 'Hotel Fraye' },
   { slug: 'nye-2023', title: "New Year's Eve", date: 'Ringing in 2023' },
   { slug: 'christmas-and-cocktails-2022', title: 'Christmas & Cocktails', date: 'December 2022' },
