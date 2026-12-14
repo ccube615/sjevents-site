@@ -1,0 +1,171 @@
+---
+interface Party { name: string; line: string; hue: number; month: number; day: number; when: string }
+interface Props { parties: Party[] }
+const { parties } = Astro.props;
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const pos = (p: Party) => (((p.month - 1) + (p.day - 1) / 31) / 12 * 100).toFixed(2);
+---
+<div class="yearline reveal" data-yearline>
+  <p class="next">Next up: <b data-next>{parties[0]?.name ?? ''}</b> <span data-next-when></span></p>
+  <div class="track">
+    <div class="rail"></div>
+    <div class="now" aria-hidden="true"><span>Today</span></div>
+    {parties.map((p, i) => (
+      <button type="button" class="node" data-i={i} data-month={p.month} data-day={p.day} data-name={p.name} data-when={p.when}
+        style={`--h:${p.hue}; --i:${i}; left:${pos(p)}%`} aria-label={`${p.name}, ${p.when}`}>
+        <span class="dot"></span>
+      </button>
+    ))}
+    <ol class="months" aria-hidden="true">
+      {months.map((m) => <li><span class="full">{m}</span><span class="short">{m[0]}</span></li>)}
+    </ol>
+  </div>
+</div>
+<div class="parties" data-stagger>
+  {parties.map((p, i) => (
+    <article class="party card reveal" data-i={i} style={`--h:${p.hue}`}>
+      <span class="num">{String(i + 1).padStart(2, '0')}</span>
+      <span class="when">{p.when}</span>
+      <h3>{p.name}</h3>
+      <p>{p.line}</p>
+    </article>
+  ))}
+</div>
+
+<style>
+  .yearline {
+    margin-bottom: clamp(2rem, 5vw, 3.2rem);
+    padding: clamp(1.2rem, 3vw, 2rem) clamp(1.4rem, 3vw, 2.2rem) 1.2rem;
+    border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.02);
+  }
+  .next { margin: 0 0 2.8rem; font-family: var(--display); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .next b { color: var(--text); font-weight: 600; }
+  .next [data-next-when] { color: var(--cyan); white-space: nowrap; }
+  .track { position: relative; height: 74px; margin-inline: 10px; }
+  .rail { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: rgba(255,255,255,.12); }
+  .now {
+    position: absolute; top: -6px; left: calc(var(--now, 0) * 100%); width: 2px; height: 40px; margin-left: -1px;
+    background: var(--cyan); opacity: 0; transition: opacity .6s;
+  }
+  .yearline.ready .now { opacity: .9; }
+  .now span {
+    position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -4px);
+    font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); white-space: nowrap;
+  }
+  .node {
+    position: absolute; top: 15px; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    background: none; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; border-radius: 50%;
+  }
+  .node:focus-visible { outline: 2px solid var(--text); outline-offset: -8px; }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%; position: relative;
+    background: hsl(var(--h) 95% 62%); box-shadow: 0 0 0 4px hsla(var(--h), 95%, 62%, .18);
+    transition: transform .3s cubic-bezier(.2,.7,.2,1);
+  }
+  .dot::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: hsl(var(--h) 95% 62%);
+    opacity: 0; animation: yl-ping 2.6s infinite; animation-delay: calc(var(--i) * .35s);
+  }
+  @keyframes yl-ping {
+    0% { transform: scale(1); opacity: .5; }
+    70%, 100% { transform: scale(2.8); opacity: 0; }
+  }
+  .node:hover .dot, .node:focus-visible .dot, .node.active .dot { transform: scale(1.45); }
+  .node.next .dot { width: 18px; height: 18px; }
+  .node.next .dot::after { animation-duration: 1.4s; }
+  .months {
+    list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 40px;
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .months li { position: relative; padding-top: .2rem; }
+  .months li::before { content: ''; position: absolute; bottom: 100%; left: 0; width: 1px; height: 6px; background: rgba(255,255,255,.25); }
+  .short { display: none; }
+  @media (max-width: 700px) {
+    .full { display: none; }
+    .short { display: inline; }
+    .dot { width: 12px; height: 12px; }
+    /* Christmas and NYE sit ~14px apart on a phone: narrow hit boxes so both can be tapped */
+    .node { width: 14px; margin-left: -7px; }
+    .node.next .dot { width: 14px; height: 14px; }
+  }
+
+  .parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media (max-width: 900px) { .parties { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .parties { grid-template-columns: 1fr; } }
+  .party { padding: 1.8rem; position: relative; overflow: hidden; min-height: 210px; transition: opacity .8s ease, border-color .3s, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+  .party::before {
+    content: ''; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px; border-radius: 50%;
+    background: hsla(var(--h), 95%, 62%, .35); filter: blur(40px); opacity: .7; transition: opacity .3s;
+  }
+  .party::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), hsla(var(--h), 95%, 70%, .14), transparent 70%);
+  }
+  .party.in:hover, .party.in.active { border-color: hsla(var(--h), 95%, 70%, .55); transform: translateY(-4px); }
+  .party:hover::before, .party.active::before, .party:hover::after, .party.active::after { opacity: 1; }
+  .num { font-family: var(--display); font-size: .75rem; color: var(--muted); letter-spacing: .2em; }
+  .when { float: right; position: relative; font-family: var(--display); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: hsl(var(--h) 95% 74%); }
+  .party h3 { margin: 2.4rem 0 .6rem; font-size: 1.3rem; position: relative; }
+  .party p { margin: 0; color: var(--muted); font-size: .97rem; position: relative; }
+  @media (prefers-reduced-motion: reduce) {
+    .dot, .party, .party::before, .party::after { transition: none; }
+  }
+</style>
+
+<script>
+  // Marks today's position on the year line, names the next party and links
+  // each node to its card.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-yearline]')) {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = today.getMonth();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    root.style.setProperty('--now', ((m + (today.getDate() - 1) / daysInMonth) / 12).toFixed(4));
+    root.classList.add('ready');
+
+    const nodes = [...root.querySelectorAll<HTMLButtonElement>('.node')];
+    let nextNode: HTMLButtonElement | undefined;
+    let best = Infinity;
+    for (const node of nodes) {
+      const month = Number(node.dataset.month) - 1;
+      const day = Number(node.dataset.day);
+      let when = new Date(y, month, day, 23, 59, 59).getTime();
+      if (when < today.getTime()) when = new Date(y + 1, month, day, 23, 59, 59).getTime();
+      if (when < best) { best = when; nextNode = node; }
+    }
+    if (nextNode) {
+      nextNode.classList.add('next');
+      const nameEl = root.querySelector<HTMLElement>('[data-next]');
+      const whenEl = root.querySelector<HTMLElement>('[data-next-when]');
+      if (nameEl) nameEl.textContent = nextNode.dataset.name ?? '';
+      if (whenEl) whenEl.textContent = nextNode.dataset.when ?? '';
+    }
+
+    const list = root.nextElementSibling;
+    const cardFor = (i: string | undefined) => list?.querySelector<HTMLElement>(`.party[data-i="${i}"]`) ?? null;
+    const nodeFor = (i: string | undefined) => root.querySelector<HTMLElement>(`.node[data-i="${i}"]`);
+    const activate = (i: string | undefined, on: boolean) => {
+      nodeFor(i)?.classList.toggle('active', on);
+      cardFor(i)?.classList.toggle('active', on);
+    };
+    for (const node of nodes) {
+      const i = node.dataset.i;
+      node.addEventListener('pointerenter', () => activate(i, true));
+      node.addEventListener('focus', () => activate(i, true));
+      node.addEventListener('pointerleave', () => activate(i, false));
+      node.addEventListener('blur', () => activate(i, false));
+      node.addEventListener('click', () => {
+        nodes.forEach((n) => activate(n.dataset.i, false));
+        activate(i, true);
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        cardFor(i)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      });
+    }
+    list?.querySelectorAll<HTMLElement>('.party').forEach((card) => {
+      const i = card.dataset.i;
+      card.addEventListener('pointerenter', () => activate(i, true));
+      card.addEventListener('pointerleave', () => activate(i, false));
+    });
+  }
+</script>

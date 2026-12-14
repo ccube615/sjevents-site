@@ -13,6 +13,15 @@ already resized to WebP with `sjevents-photos/export_picks.py`:
 Album titles, dates and order (newest first) are in `src/data/gallery.ts`. The first
 photo in an album is its cover. Commit and push, and the site redeploys in about two minutes.
 
+## Homepage photo slider
+The two drifting rows of photos under "Past nights" come from one hand-picked list in
+`src/data/featured.ts` (30 to 40 photos, any party). Each line is `<album-slug>/<file>`,
+e.g. `halloween-2022/059.webp`. Swap a line to change a photo; the order is the slider order.
+
+## Hero video
+`public/video/hero-wide.mp4` (desktop, three clips side by side) and `hero-tall.mp4`
+(phones), muted loops with no sound track, plus a `.jpg` poster for each.
+
 ## Edit text and contact details
 - Contact (email, phone, Instagram, Facebook): `src/data/site.ts`
 - Venues marquee and the six signature parties: `src/data/site.ts`

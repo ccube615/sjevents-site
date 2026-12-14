@@ -1,0 +1,174 @@
+---
+interface Props { photos: number; nights: number; bars: { label: string; n: number }[] }
+const { photos, nights, bars } = Astro.props;
+const max = Math.max(...bars.map((b) => b.n), 1);
+const dots = Array.from({ length: 50 });
+const six = [
+  { h: 40, c: 0 }, { h: 65, c: 280 }, { h: 50, c: 25 },
+  { h: 90, c: 210 }, { h: 60, c: 140 }, { h: 100, c: 45 },
+];
+---
+<section id="about" class="story">
+  <div class="wrap intro">
+    <div class="reveal">
+      <p class="eyebrow">About</p>
+      <h2>Ten years of<br /><span class="grad-text">Nashville nightlife.</span></h2>
+    </div>
+    <div class="body reveal">
+      <p>We have been throwing parties in this city for more than ten years. From 2009 to 2015 we owned and ran downtown nightclubs Karma and Scene, plus a downtown sports bar. That's where we learned how a room should feel at 1 a.m.</p>
+      <p>SJ Events grew out of those years. We work side by side with many of Nashville's promoters, we know most of the DJs in town, and we've partnered with more than fifty venues and vendors. That network is what makes every night run.</p>
+    </div>
+  </div>
+
+  <div class="wrap bento" data-stagger>
+    <div class="tile t-years card reveal">
+      <div class="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff2bd6" />
+              <stop offset="50%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#22e4ff" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" class="track" />
+          <circle cx="60" cy="60" r="52" class="arc" />
+        </svg>
+        <strong data-count="10" data-suffix="+">10+</strong>
+      </div>
+      <span class="cap">Years throwing events in Nashville</span>
+    </div>
+
+    <div class="tile t-venues card reveal">
+      <strong data-count="50" data-suffix="+">50+</strong>
+      <span class="cap">Venues and vendors worked with</span>
+      <div class="dots" aria-hidden="true">
+        {dots.map((_, i) => <i style={`--n:${i}`}></i>)}
+      </div>
+    </div>
+
+    <div class="tile t-parties card reveal">
+      <strong data-count="6">6</strong>
+      <span class="cap">Signature parties every year</span>
+      <div class="six" aria-hidden="true">
+        {six.map((b, i) => <i style={`--h:${b.h}%; --c:${b.c}; --n:${i}`}></i>)}
+      </div>
+    </div>
+
+    <div class="tile t-photos card reveal">
+      <strong data-count={photos}>{photos.toLocaleString('en-US')}</strong>
+      <span class="cap">Photos from {nights} nights in the gallery</span>
+      <div class="chart" role="img" aria-label={`Photos per night, ${nights} nights`}>
+        {bars.map((b, i) => (
+          <i title={`${b.label}: ${b.n} photos`} style={`--h:${Math.max(6, Math.round((b.n / max) * 100))}%; --n:${i}`}></i>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <ol class="timeline" data-draw data-stagger>
+      <li class="reveal">
+        <span class="when">2009 to 2015</span>
+        <h3>Karma and Scene</h3>
+        <p>We own and run two downtown nightclubs and a sports bar.</p>
+      </li>
+      <li class="reveal">
+        <span class="when">Since then</span>
+        <h3>SJ Events</h3>
+        <p>Signature parties and private events with more than fifty venues and vendors.</p>
+      </li>
+      <li class="reveal">
+        <span class="when">March 2027</span>
+        <h3>Diplo Honky Tonk</h3>
+        <p>A new bar and nightclub opens on Third Avenue downtown.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: start; }
+  .body p { color: var(--muted); margin: 0 0 1.2rem; font-size: 1.1rem; }
+
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+  .tile { grid-column: span 12; position: relative; overflow: hidden; padding: clamp(1.4rem, 3vw, 2rem); min-height: 200px; }
+  .tile::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.07), transparent 70%);
+  }
+  .tile:hover::before { opacity: 1; }
+  strong {
+    display: block; width: fit-content; font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .cap { display: block; margin-top: .6rem; color: var(--muted); font-size: .95rem; }
+
+  .gauge { position: relative; width: 132px; height: 132px; margin-bottom: 1rem; }
+  .gauge svg { width: 100%; height: 100%; display: block; }
+  .gauge strong { position: absolute; inset: 0; width: auto; display: block; text-align: center; line-height: 132px; font-size: 2rem; }
+  .track { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 6; }
+  .arc {
+    fill: none; stroke: url(#ring-grad); stroke-width: 6; stroke-linecap: round;
+    transform: rotate(-90deg); transform-origin: 60px 60px;
+    stroke-dasharray: 327; stroke-dashoffset: 327;
+    transition: stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1) .2s;
+  }
+  .t-years.in .arc { stroke-dashoffset: 40; }
+
+  .dots { display: grid; grid-template-columns: repeat(10, 10px); gap: 10px; margin-top: 1.4rem; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.12); transition: background-color .5s; transition-delay: calc(var(--n) * 28ms + 200ms); }
+  .t-venues.in .dots i { background: var(--violet); }
+  @supports (background: color-mix(in oklab, red, blue)) {
+    .t-venues.in .dots i { background: color-mix(in oklab, var(--pink), var(--cyan) calc(var(--n) * 2%)); }
+  }
+
+  .six { display: flex; align-items: flex-end; gap: 10px; height: 84px; margin-top: 1.4rem; }
+  .six i {
+    flex: 1; max-width: 30px; height: var(--h); border-radius: 6px 6px 0 0; background: hsl(var(--c) 90% 62%);
+    transform-origin: bottom; transform: scaleY(0);
+    transition: transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--n) * 80ms + 200ms);
+  }
+  .t-parties.in .six i { transform: none; }
+
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 84px; margin-top: 1.4rem; }
+  .chart i {
+    flex: 1; min-width: 3px; height: var(--h); border-radius: 4px 4px 0 0; background: var(--grad); opacity: .85;
+    transform-origin: bottom; transform: scaleY(0);
+    transition: transform .9s cubic-bezier(.2,.7,.2,1), opacity .3s; transition-delay: calc(var(--n) * 45ms + 200ms), 0s;
+  }
+  .t-photos.in .chart i { transform: none; }
+  .chart i:hover { opacity: 1; }
+
+  .timeline { list-style: none; margin: clamp(3rem, 7vw, 5rem) 0 0; padding: 0 0 0 1.8rem; position: relative; display: grid; gap: 1.8rem; }
+  .timeline::before, .timeline::after { content: ''; position: absolute; left: 5px; top: .4rem; bottom: .4rem; width: 2px; }
+  .timeline::before { background: rgba(255,255,255,.1); }
+  .timeline::after { background: linear-gradient(180deg, var(--pink), var(--violet), var(--cyan)); transform-origin: top; transform: scaleY(var(--draw, 0)); }
+  .timeline li { position: relative; z-index: 1; }
+  .timeline li::before {
+    content: ''; position: absolute; left: -1.8rem; top: .25rem; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--bg); border: 2px solid var(--violet);
+  }
+  .when { font-family: var(--display); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); }
+  .timeline h3 { margin: .5rem 0 0; font-size: 1.2rem; }
+  .timeline p { margin: .4rem 0 0; color: var(--muted); max-width: 320px; }
+
+  @media (min-width: 700px) {
+    .dots { grid-template-columns: repeat(25, 10px); }
+  }
+  @media (min-width: 900px) {
+    .intro { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .t-years { grid-column: span 4; }
+    .t-venues { grid-column: span 8; }
+    .t-parties { grid-column: span 5; }
+    .t-photos { grid-column: span 7; }
+    .timeline { grid-template-columns: repeat(3, 1fr); gap: 2rem; padding: 2.2rem 0 0; }
+    .timeline::before, .timeline::after { left: 0; right: 0; top: 5px; bottom: auto; width: auto; height: 2px; }
+    .timeline::after { background: var(--grad); transform-origin: left; transform: scaleX(var(--draw, 0)); }
+    .timeline li::before { left: 0; top: -2.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arc, .dots i, .six i, .chart i { transition: none; }
+  }
+</style>

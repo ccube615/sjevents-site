@@ -1,76 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
-import AlbumCard from '../components/AlbumCard.astro';
+import Hero from '../components/Hero.astro';
+import Story from '../components/Story.astro';
+import YearLine from '../components/YearLine.astro';
+import HostFlow from '../components/HostFlow.astro';
+import ComingSoon from '../components/ComingSoon.astro';
+import PhotoStream from '../components/PhotoStream.astro';
 import { venues, parties, contact } from '../data/site';
 import { getAlbums } from '../data/gallery';
-const albums = getAlbums().slice(0, 6);
+import { getFeatured } from '../data/featured';
+
+const all = getAlbums();
+const photoCount = all.reduce((n, a) => n + a.photos.length, 0);
 const marquee = [...venues, ...venues];
+const names = [...parties, ...parties].map((p) => p.name);
+// Oldest night first, so the chart reads left to right in time.
+const bars = [...all].reverse().map((a) => ({ label: `${a.title}, ${a.date}`, n: a.photos.length }));
+// Homepage slider: the hand-picked photos in src/data/featured.ts, split across two rows.
+const titles = new Map(all.map((a) => [a.slug, `${a.title}, ${a.date}`]));
+const shots = getFeatured().map((p) => ({ src: p.src, w: p.w, h: p.h, href: `/gallery/${p.slug}`, alt: `${titles.get(p.slug) ?? 'SJ Events'} by SJ Events` }));
+const half = Math.ceil(shots.length / 2);
+const rows = [shots.slice(0, half), shots.slice(half)];
 ---
 <Base>
-  <!-- HERO -->
-  <section class="hero">
-    <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
-    <div class="grid-floor" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
-      <p class="eyebrow">Nashville, Tennessee</p>
-      <h1>Nashville's nights,<br /><span class="grad-text">turned up.</span></h1>
-      <p class="sub">Club nights and private events built on house, hip-hop and open-format energy, from downtown rooms to the city's best hotels.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="#host">Host an event</a>
-        <a class="btn btn-ghost" href="/gallery">See the gallery</a>
-      </div>
-    </div>
-    <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span></span></a>
-  </section>
+  <Hero photos={photoCount} nights={all.length} />
 
-  <!-- VENUE MARQUEE -->
+  <!-- MARQUEES -->
   <div class="marquee" aria-label="Venues we've worked with">
     <div class="track">
       {marquee.map((v) => <span>{v}</span>)}
     </div>
   </div>
 
-  <!-- ABOUT -->
-  <section id="about">
-    <div class="wrap about">
-      <div class="reveal">
-        <p class="eyebrow">About</p>
-        <h2>Ten years of<br /><span class="grad-text">Nashville nightlife.</span></h2>
-      </div>
-      <div class="about-body reveal">
-        <p>We have been throwing parties in this city for more than ten years. From 2009 to 2015 we owned and ran downtown nightclubs Karma and Scene, plus a downtown sports bar. That's where we learned how a room should feel at 1 a.m.</p>
-        <p>SJ Events grew out of those years. We work side by side with many of Nashville's promoters, we know most of the DJs in town, and we've partnered with more than fifty venues and vendors. That network is what makes every night run.</p>
-      </div>
-    </div>
-    <div class="wrap stats">
-      <div class="stat card reveal"><strong class="grad-text">10+</strong><span>Years throwing events in Nashville</span></div>
-      <div class="stat card reveal"><strong class="grad-text">50+</strong><span>Venues and vendors worked with</span></div>
-      <div class="stat card reveal"><strong class="grad-text">6</strong><span>Signature parties every year</span></div>
-    </div>
-  </section>
+  <Story photos={photoCount} nights={all.length} bars={bars} />
 
   <!-- PARTIES -->
   <section id="parties" class="tinted">
+    <div class="orb" style="--s:min(38vw, 440px);background:var(--violet);right:calc(var(--s) * -.35)" data-parallax="-0.12" aria-hidden="true"></div>
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Signature Parties</p>
         <h2>The nights the city<br /><span class="grad-text">plans around.</span></h2>
         <p>Six parties, every year. Mark the calendar.</p>
       </div>
-      <div class="parties">
-        {parties.map((p, i) => (
-          <article class="party card reveal" style={`--h:${p.hue}`}>
-            <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{p.name}</h3>
-            <p>{p.line}</p>
-          </article>
-        ))}
-      </div>
+      <YearLine parties={parties} />
     </div>
   </section>
 
+  <div class="marquee big" aria-hidden="true">
+    <div class="track">
+      {names.map((n) => <span>{n}</span>)}
+    </div>
+  </div>
+
   <!-- HOST -->
   <section id="host">
+    <div class="orb" style="--s:min(32vw, 360px);background:var(--pink);left:calc(var(--s) * -.35)" data-parallax="0.1" aria-hidden="true"></div>
     <div class="wrap host">
       <div class="reveal">
         <p class="eyebrow">Host an Event</p>
@@ -78,26 +63,11 @@ const marquee = [...venues, ...venues];
         <p class="lead">Birthdays, corporate nights, brand launches, private celebrations. Tell us what you have in mind and we build it: the venue, the DJs, the entertainment and the guest list. You get the same people and the same standard behind our own nights.</p>
         <a class="btn btn-primary" href="#contact">Start planning</a>
       </div>
-      <ul class="host-list reveal">
-        <li class="card"><b>Venues</b><span>Hotels, rooftops, lounges and clubs across Nashville</span></li>
-        <li class="card"><b>DJs</b><span>The right DJ for your crowd, booked through people we know</span></li>
-        <li class="card"><b>Entertainment</b><span>Performers, hosts and production that fit the night</span></li>
-        <li class="card"><b>Guest list</b><span>Invites, RSVPs and a clean list at the door</span></li>
-      </ul>
+      <HostFlow />
     </div>
   </section>
 
-  <!-- COMING SOON -->
-  <section class="coming">
-    <div class="wrap">
-      <div class="coming-card reveal">
-        <p class="eyebrow">Opening March 2027</p>
-        <h2>Diplo Honky Tonk</h2>
-        <p>A new bar and nightclub on Third Avenue in downtown Nashville. Big sound, big room, club energy right on the strip. More soon.</p>
-        <span class="pill">Third Avenue · Downtown Nashville</span>
-      </div>
-    </div>
-  </section>
+  <ComingSoon />
 
   <!-- GALLERY PREVIEW -->
   <section id="gallery" class="tinted">
@@ -106,18 +76,21 @@ const marquee = [...venues, ...venues];
         <div>
           <p class="eyebrow">Gallery</p>
           <h2>Past <span class="grad-text">nights.</span></h2>
-          <p>A look back at the parties. Pick a night to see every photo.</p>
+          <p>A look back at the parties. Tap any photo to open that night's album.</p>
         </div>
         <a class="btn btn-ghost" href="/gallery">Full gallery</a>
       </div>
-      <div class="albums">
-        {albums.map((a, i) => <AlbumCard slug={a.slug} title={a.title} date={a.date} venue={a.venue} count={a.photos.length} cover={a.cover} i={i} />)}
-      </div>
+    </div>
+    <div class="reveal stream-wrap"><PhotoStream rows={rows} /></div>
+    <div class="wrap stream-foot reveal">
+      <a class="btn btn-primary" href="/gallery">See every photo</a>
+      <span>{photoCount.toLocaleString('en-US')} photos from {all.length} nights</span>
     </div>
   </section>
 
   <!-- CONTACT -->
   <section id="contact">
+    <div class="orb" style="--s:min(44vw, 420px);background:var(--cyan);left:calc(50% - var(--s) / 2);opacity:.16" data-parallax="-0.08" aria-hidden="true"></div>
     <div class="wrap contact reveal">
       <p class="eyebrow">Contact</p>
       <h2>Let's throw<br /><span class="grad-text">something.</span></h2>
@@ -133,83 +106,40 @@ const marquee = [...venues, ...venues];
 </Base>
 
 <style>
-  .hero { min-height: 100svh; display: grid; align-items: center; overflow: hidden; padding: 7rem 0 5rem; }
-  .hero-inner { position: relative; z-index: 2; }
-  .hero h1 { font-size: clamp(2.7rem, 9.5vw, 7rem); font-weight: 800; }
-  .sub { max-width: 560px; color: var(--muted); font-size: clamp(1.05rem, 2.2vw, 1.25rem); margin: 1.6rem 0 2.4rem; }
-  .ctas { display: flex; flex-wrap: wrap; gap: .9rem; }
-  .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; z-index: 0; animation: drift 18s ease-in-out infinite alternate; }
-  .g1 { width: 46vw; height: 46vw; background: var(--pink); top: -12vw; right: -10vw; }
-  .g2 { width: 38vw; height: 38vw; background: var(--violet); bottom: -14vw; left: -10vw; animation-delay: -6s; }
-  .g3 { width: 26vw; height: 26vw; background: var(--cyan); top: 40%; right: 22%; opacity: .3; animation-delay: -12s; }
-  @keyframes drift { to { transform: translate(-6vw, 5vw) scale(1.15); } }
-  .grid-floor {
-    position: absolute; inset: auto -50% -10% -50%; height: 55%; z-index: 1;
-    background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
-    background-size: 60px 60px;
-    transform: perspective(500px) rotateX(62deg);
-    mask-image: linear-gradient(to top, #000 10%, transparent 80%);
-    animation: floor 6s linear infinite;
-  }
-  @keyframes floor { to { background-position: 0 60px; } }
-  .scroll-cue { position: absolute; bottom: 2rem; left: 50%; translate: -50% 0; z-index: 2; width: 26px; height: 42px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 14px; }
-  .scroll-cue span { position: absolute; top: 8px; left: 50%; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--text); animation: cue 1.8s ease-in-out infinite; }
-  @keyframes cue { 50% { transform: translateY(10px); opacity: .3; } }
+  section { overflow-x: hidden; overflow-x: clip; }
 
   .marquee { border-block: 1px solid var(--line); overflow: hidden; padding: 1.4rem 0; background: var(--bg-2); }
-  .track { display: flex; gap: 3.5rem; width: max-content; animation: slide 38s linear infinite; }
+  .track { display: flex; gap: 3.5rem; width: max-content; animation: marquee-slide 38s linear infinite; }
   .track span { font-family: var(--display); font-size: clamp(.9rem, 2vw, 1.1rem); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
   .track span::after { content: '✦'; margin-left: 3.5rem; color: var(--pink); }
-  @keyframes slide { to { transform: translateX(-50%); } }
+  @keyframes marquee-slide { to { transform: translateX(-50%); } }
+  /* Second marquee: party names in large outlined type, moving the other way */
+  .marquee.big { background: var(--bg); padding: clamp(1.2rem, 3vw, 2rem) 0; }
+  .big .track { animation-duration: 60s; animation-direction: reverse; gap: 0; }
+  .big .track span {
+    font-size: clamp(2rem, 7vw, 4.6rem); font-weight: 800; letter-spacing: -.01em; padding-right: clamp(1.5rem, 4vw, 3.5rem);
+    color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.28);
+  }
+  .big .track span:nth-child(3n + 1) { -webkit-text-stroke: 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; }
+  .big .track span::after { content: none; }
 
-  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-  .about-body p { color: var(--muted); margin: 0 0 1.2rem; font-size: 1.1rem; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3.5rem; }
-  .stat { padding: 1.8rem; }
-  .stat strong { display: block; font-family: var(--display); font-size: clamp(2.6rem, 6vw, 3.8rem); font-weight: 800; line-height: 1; }
-  .stat span { display: block; margin-top: .7rem; color: var(--muted); font-size: .95rem; }
+  @media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
 
   .tinted { background: radial-gradient(ellipse at top, rgba(139, 92, 246, .1), transparent 60%), var(--bg-2); }
-  .parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .party { padding: 1.8rem; position: relative; overflow: hidden; min-height: 210px; transition: border-color .3s, transform .3s; }
-  .party::before { content: ''; position: absolute; width: 180px; height: 180px; border-radius: 50%; right: -60px; top: -60px; background: hsla(var(--h), 95%, 62%, .35); filter: blur(40px); transition: opacity .3s; opacity: .7; }
-  .party:hover { border-color: hsla(var(--h), 95%, 70%, .5); transform: translateY(-3px); }
-  .party:hover::before { opacity: 1; }
-  .num { font-family: var(--display); font-size: .75rem; color: var(--muted); letter-spacing: .2em; }
-  .party h3 { margin: 2.4rem 0 .6rem; font-size: 1.3rem; position: relative; }
-  .party p { margin: 0; color: var(--muted); font-size: .97rem; position: relative; }
 
   .host { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3.5rem; align-items: center; }
   .lead { color: var(--muted); font-size: 1.12rem; margin: 1.4rem 0 2rem; max-width: 560px; }
-  .host-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
-  .host-list li { padding: 1.3rem 1.5rem; display: grid; gap: .25rem; }
-  .host-list b { font-family: var(--display); font-weight: 600; font-size: 1rem; }
-  .host-list span { color: var(--muted); font-size: .95rem; }
-
-  .coming { padding-top: 0; }
-  .coming-card {
-    position: relative; overflow: hidden; border-radius: 28px; padding: clamp(2.2rem, 6vw, 4.5rem);
-    background: radial-gradient(circle at 85% 20%, rgba(255, 43, 214, .45), transparent 50%), radial-gradient(circle at 10% 100%, rgba(34, 228, 255, .3), transparent 55%), #120d1d;
-    border: 1px solid rgba(255,255,255,.12);
-  }
-  .coming-card h2 { font-size: clamp(2.2rem, 7vw, 4.6rem); font-weight: 800; }
-  .coming-card p:not(.eyebrow) { max-width: 560px; color: #d9d4e8; font-size: 1.12rem; margin: 1.2rem 0 1.8rem; }
-  .pill { display: inline-block; padding: .55rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); font-size: .82rem; letter-spacing: .06em; }
 
   .gallery-head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; max-width: none; flex-wrap: wrap; }
-  .albums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .stream-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: clamp(2rem, 5vw, 3rem); }
+  .stream-foot span { color: var(--muted); font-size: .95rem; }
 
   .contact { text-align: center; max-width: 760px; }
   .contact .lead { margin-inline: auto; }
   .contact-links { display: flex; flex-wrap: wrap; gap: .9rem; justify-content: center; }
+  .pill { display: inline-block; padding: .55rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); font-size: .82rem; letter-spacing: .06em; }
 
   @media (max-width: 900px) {
-    .about, .host { grid-template-columns: 1fr; gap: 2rem; }
-    .parties, .albums { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 600px) {
-    .stats, .parties, .albums { grid-template-columns: 1fr; }
-    .glow { filter: blur(60px); }
-    .g1 { width: 90vw; height: 90vw; } .g2 { width: 80vw; height: 80vw; }
+    .host { grid-template-columns: 1fr; gap: 2rem; }
   }
 </style>
