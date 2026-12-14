@@ -1,19 +1,18 @@
 ---
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-interface Props { slug: string; title: string; date?: string; count: number; cover?: { src: ImageMetadata }; i?: number }
-const { slug, title, date, count, cover, i = 0 } = Astro.props;
+import type { Photo } from '../data/gallery';
+interface Props { slug: string; title: string; date?: string; venue?: string; count: number; cover?: Photo; i?: number }
+const { slug, title, date, venue, count, cover, i = 0 } = Astro.props;
 const hue = (i * 57 + 300) % 360;
 ---
 <a class="album reveal" href={`/gallery/${slug}`} style={`--h:${hue}`}>
   <div class="media">
     {cover
-      ? <Image src={cover.src} alt={`${title} by SJ Events`} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+      ? <img src={cover.thumb} width={cover.w} height={cover.h} alt={`${title} by SJ Events`} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
       : <div class="placeholder" aria-hidden="true"><img src="/brand/sj-events-logo-white.svg" alt="" /></div>}
   </div>
   <div class="meta">
     <h3>{title}</h3>
-    <p>{date ? `${date} · ` : ''}{count > 0 ? `${count} photo${count === 1 ? '' : 's'}` : 'Photos coming soon'}</p>
+    <p>{[date, venue].filter(Boolean).join(' · ')}{date || venue ? ' · ' : ''}{count > 0 ? `${count} photo${count === 1 ? '' : 's'}` : 'Photos coming soon'}</p>
   </div>
 </a>
 <style>

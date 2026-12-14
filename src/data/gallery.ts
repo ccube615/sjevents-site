@@ -1,48 +1,42 @@
-import type { ImageMetadata } from 'astro';
+import manifest from './photos.json';
 
-// One entry per event album. Photos live in src/assets/gallery/<slug>/
-// Drop .jpg/.jpeg/.png/.webp files into that folder; they appear automatically,
-// sorted by file name. A file named cover.* becomes the album cover.
-export type Album = { slug: string; title: string; date?: string; venue?: string; blurb?: string };
+// One album per event night, newest first. Photos are pre-sized WebP files in
+// public/photos/<slug>/ (full, 1600 px) and public/photos/<slug>/t/ (thumbnail, 600 px),
+// listed in src/data/photos.json. Regenerate both with sjevents-photos/export_picks.py.
+export type Album = { slug: string; title: string; date: string; venue?: string };
 
 export const albums: Album[] = [
-  { slug: 'all-white-party', title: 'The All White Party' },
-  { slug: 'all-black-party', title: 'The All Black Party' },
-  { slug: 'halloween', title: 'Halloween' },
-  { slug: 'fourth-of-july', title: 'Fourth of July' },
-  { slug: 'christmas-party', title: 'Christmas Party' },
-  { slug: 'new-years-eve', title: "New Year's Eve" },
+  { slug: 'christmas-and-cocktails-2025', title: 'Christmas & Cocktails', date: 'December 2025' },
+  { slug: 'memorial-day-pool-party-2023', title: 'Memorial Day Pool Party', date: 'May 2023', venue: 'Virgin Hotels Nashville' },
+  { slug: 'bar-east-rooftop-2023', title: 'Bar East Rooftop', date: 'April 2023', venue: 'Bar East' },
+  { slug: '12-30-club-brunch-2023', title: '12 30 Club Brunch', date: 'April 2023', venue: '12 30 Club' },
+  { slug: 'hotel-fraye-soft-launch', title: 'Hotel Fraye Soft Launch', date: 'January 2023', venue: 'Hotel Fraye' },
+  { slug: 'nye-2023', title: "New Year's Eve", date: 'Ringing in 2023' },
+  { slug: 'christmas-and-cocktails-2022', title: 'Christmas & Cocktails', date: 'December 2022' },
+  { slug: 'halloween-2022', title: 'Halloween', date: 'October 2022', venue: 'W Nashville' },
+  { slug: 'all-black-party-2022', title: 'The All Black Party', date: 'September 2022' },
+  { slug: 'christmas-and-cocktails-2021', title: 'Christmas & Cocktails', date: 'December 2021' },
+  { slug: 'blackout-2019', title: 'Blackout', date: 'October 2019' },
+  { slug: 'red-white-and-boom-2019', title: 'Red, White & Boom', date: 'July 2019' },
+  { slug: 'all-white-party-2019', title: 'The All White Party', date: 'May 2019' },
+  { slug: 'pool-party-2018', title: 'Pool Party', date: 'May 2018' },
+  { slug: 'white-affair-citizen-2018', title: 'The White Affair', date: 'May 2018', venue: 'Citizen' },
+  { slug: 'christmas-and-cocktails-2017', title: 'Christmas & Cocktails', date: 'December 2017' },
+  { slug: 'white-affair-pastime', title: 'The White Affair', date: 'September 2017', venue: 'Pastime' },
 ];
 
-const files = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/gallery/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
-  { eager: true },
-);
+export type Photo = { full: string; thumb: string; w: number; h: number };
 
-export type Photo = { src: ImageMetadata; name: string };
-
-function photosBySlug(): Map<string, Photo[]> {
-  const map = new Map<string, Photo[]>();
-  for (const [path, mod] of Object.entries(files)) {
-    const [, , , , slug, name] = path.split('/');
-    if (!map.has(slug)) map.set(slug, []);
-    map.get(slug)!.push({ src: mod.default, name });
-  }
-  for (const list of map.values()) list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return map;
-}
-
-const titleFromSlug = (s: string) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const photos = manifest as Record<string, { f: string; w: number; h: number }[]>;
 
 export function getAlbums() {
-  const photos = photosBySlug();
-  const known = new Set(albums.map((a) => a.slug));
-  const extra = [...photos.keys()].filter((s) => !known.has(s)).map((slug) => ({ slug, title: titleFromSlug(slug) }));
-  return [...albums, ...extra].map((a) => {
-    const list = photos.get(a.slug) ?? [];
-    const coverFile = list.find((p) => /^cover\./i.test(p.name));
-    // cover.* (if present) leads the album; otherwise the first photo is the cover.
-    const ordered = coverFile ? [coverFile, ...list.filter((p) => p !== coverFile)] : list;
-    return { ...a, photos: ordered, cover: ordered[0] };
+  return albums.map((a) => {
+    const list: Photo[] = (photos[a.slug] ?? []).map((p) => ({
+      full: `/photos/${a.slug}/${p.f}`,
+      thumb: `/photos/${a.slug}/t/${p.f}`,
+      w: p.w,
+      h: p.h,
+    }));
+    return { ...a, photos: list, cover: list[0] };
   });
 }

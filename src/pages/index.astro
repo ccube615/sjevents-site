@@ -111,7 +111,7 @@ const marquee = [...venues, ...venues];
         <a class="btn btn-ghost" href="/gallery">Full gallery</a>
       </div>
       <div class="albums">
-        {albums.map((a, i) => <AlbumCard slug={a.slug} title={a.title} date={a.date} count={a.photos.length} cover={a.cover} i={i} />)}
+        {albums.map((a, i) => <AlbumCard slug={a.slug} title={a.title} date={a.date} venue={a.venue} count={a.photos.length} cover={a.cover} i={i} />)}
       </div>
     </div>
   </section>

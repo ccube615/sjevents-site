@@ -1,5 +1,4 @@
 ---
-import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { getAlbums } from '../../data/gallery';
 
@@ -8,7 +7,6 @@ export function getStaticPaths() {
 }
 const { album } = Astro.props;
 const all = album.photos;
-const full = await Promise.all(all.map((p) => getImage({ src: p.src, width: 1800, format: 'webp' })));
 const others = getAlbums().filter((a) => a.slug !== album.slug);
 ---
 <Base title={`${album.title} | SJ Events Gallery`} description={`Photos from ${album.title} by SJ Events in Nashville.`}>
@@ -18,7 +16,7 @@ const others = getAlbums().filter((a) => a.slug !== album.slug);
       <div class="section-head">
         <p class="eyebrow">{[album.date, album.venue].filter(Boolean).join(' · ') || 'Gallery'}</p>
         <h1>{album.title}</h1>
-        {album.blurb && <p>{album.blurb}</p>}
+        <p class="count">{all.length} photo{all.length === 1 ? '' : 's'}</p>
       </div>
 
       {all.length === 0 ? (
@@ -30,7 +28,7 @@ const others = getAlbums().filter((a) => a.slug !== album.slug);
         <div class="masonry">
           {all.map((p, i) => (
             <button class="shot" data-i={i} aria-label={`Open photo ${i + 1}`}>
-              <Image src={p.src} alt={`${album.title}, photo ${i + 1}`} widths={[480, 800]} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px" loading={i < 6 ? 'eager' : 'lazy'} />
+              <img src={p.thumb} width={p.w} height={p.h} alt={`${album.title}, photo ${i + 1}`} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
             </button>
           ))}
         </div>
@@ -52,7 +50,7 @@ const others = getAlbums().filter((a) => a.slug !== album.slug);
     <button class="lb-next" aria-label="Next photo">›</button>
     <span class="lb-count"></span>
   </dialog>
-  <script is:inline type="application/json" id="lb-data" set:html={JSON.stringify(full.map((f) => f.src))}></script>
+  <script is:inline type="application/json" id="lb-data" set:html={JSON.stringify(all.map((p) => p.full))}></script>
 </Base>
 
 <style>
@@ -64,6 +62,7 @@ const others = getAlbums().filter((a) => a.slug !== album.slug);
   .shot { display: block; width: 100%; padding: 0; margin: 0 0 1rem; border: 0; background: var(--bg-2); border-radius: 14px; overflow: hidden; cursor: zoom-in; break-inside: avoid; }
   .shot img { width: 100%; height: auto; transition: transform .5s ease, filter .3s; }
   .shot:hover img { transform: scale(1.03); filter: brightness(1.08); }
+  .count { color: var(--muted); margin: .4rem 0 0; }
   .empty { padding: 3rem 2rem; text-align: center; }
   .empty p { color: var(--muted); margin: 0 0 1.5rem; font-size: 1.1rem; }
   .more { margin-top: 5rem; border-top: 1px solid var(--line); padding-top: 2.5rem; }
