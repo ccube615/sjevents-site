@@ -5,11 +5,8 @@ import manifest from './photos.json';
 // (the list is split in half across the two rows). Aim for 30 to 50 photos.
 // To swap a photo: open it in the gallery, note the album and the file number, edit the line.
 export const featured = [
-  'christmas-and-cocktails-2025/002.webp',
   'christmas-and-cocktails-2025/012.webp',
-  'christmas-and-cocktails-2025/025.webp',
   'christmas-and-cocktails-2025/043.webp',
-  'christmas-and-cocktails-2025/129.webp',
   'memorial-day-pool-party-2023/002.webp',
   'memorial-day-pool-party-2023/013.webp',
   'memorial-day-pool-party-2023/028.webp',
