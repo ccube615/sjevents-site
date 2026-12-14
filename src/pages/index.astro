@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import NyeTicket from '../components/NyeTicket.astro';
 import Story from '../components/Story.astro';
 import YearLine from '../components/YearLine.astro';
 import HostFlow from '../components/HostFlow.astro';
@@ -24,6 +25,8 @@ const rows = [shots.slice(0, half), shots.slice(half)];
 ---
 <Base>
   <Hero photos={photoCount} nights={all.length} />
+
+  <NyeTicket />
 
   <!-- MARQUEES -->
   <div class="marquee" aria-label="Venues we've worked with">

@@ -1,0 +1,70 @@
+---
+// New Year's Eve promo, styled as a ticket. The whole section is one link to the
+// ticket page. It hides itself once the party is over (1 AM Central, Jan 1 2027).
+const tickets = 'https://www.gathertickets.com/v/hotel-fraye/new-years-eve-2027-at-hotel-fraye';
+const perks = ['4-hour premium open bar', 'DJ Merchant + DJ Scrubz', 'Champagne toast at midnight', 'VIP tables'];
+---
+<section id="nye">
+  <a class="link" href={tickets} target="_blank" rel="noopener" aria-label="NYE 2027 at Hotel Fraye: get tickets (opens Gather Tickets)">
+    <div class="wrap">
+      <div class="tk reveal">
+        <div class="main">
+          <p class="label">Admit one · Hotel Fraye × SJ Events</p>
+          <h2>NYE 2027<br />The Midnight Soirée</h2>
+          <p class="meta"><strong>Thursday, December 31, 2026</strong> <span class="nw">· 9 PM – 1 AM</span><br />Hotel Fraye · 1810 Broadway, Nashville</p>
+          <ul class="chips">
+            {perks.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+        <div class="stub">
+          <small>Doors</small>
+          <b>DEC 31</b>
+          <small>9 PM · 21+</small>
+          <div class="bar" aria-hidden="true"></div>
+          <span class="pill">Get tickets <i aria-hidden="true">→</i></span>
+        </div>
+      </div>
+    </div>
+  </a>
+</section>
+<script is:inline>
+  if (Date.now() > Date.parse('2027-01-01T07:00:00Z')) document.getElementById('nye').hidden = true;
+</script>
+
+<style>
+  section { padding: 0; overflow-x: hidden; overflow-x: clip; border-bottom: 1px solid var(--line); background: radial-gradient(50% 100% at 50% 0, rgba(139, 92, 246, .18), transparent 70%), var(--bg); }
+  section[hidden] { display: none; }
+  .link { display: block; text-decoration: none; color: var(--text); padding: clamp(2.5rem, 6vw, 4.5rem) 0; --gold: #f0c674; --gg: linear-gradient(100deg, #fbe6a8, #d9a441 50%, #fbe6a8); }
+  .link:focus-visible { outline: 2px solid var(--cyan); outline-offset: -4px; }
+  .tk { display: grid; grid-template-columns: 1fr 250px; border-radius: 24px; border: 1px solid rgba(240, 198, 116, .4); background: linear-gradient(120deg, #1a1524, #0e0c16 60%); }
+  /* Lift and tilt on hover, without fighting the scroll-reveal transition */
+  .link:hover .tk.in { transform: rotate(-.6deg) translateY(-3px); transition: transform .3s ease; }
+  .main { padding: clamp(1.4rem, 4vw, 2.75rem); min-width: 0; }
+  .label { font-family: var(--display); font-size: .7rem; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin: 0 0 .9rem; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.9rem); font-weight: 800; letter-spacing: -.025em; }
+  .meta { color: var(--muted); margin: .9rem 0 0; }
+  .nw { white-space: nowrap; }
+  .meta strong { color: var(--text); font-weight: 600; }
+  .chips { list-style: none; padding: 0; margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips li { border: 1px solid var(--line); border-radius: 999px; padding: .4rem .9rem; font-size: .85rem; color: var(--muted); background: rgba(255, 255, 255, .03); }
+  .stub { position: relative; border-left: 2px dashed rgba(240, 198, 116, .45); padding: 1.6rem 1.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .4rem; }
+  /* The two punched notches where the stub tears off */
+  .stub::before, .stub::after { content: ''; position: absolute; left: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 1px solid rgba(240, 198, 116, .4); }
+  .stub::before { top: -15px; }
+  .stub::after { bottom: -15px; }
+  .stub b { font-family: var(--display); font-size: 2.5rem; font-weight: 800; line-height: 1; background: var(--gg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stub small { font-family: var(--display); font-size: .62rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .bar { width: 150px; height: 44px; margin-top: .6rem; border-radius: 2px; opacity: .75; background: repeating-linear-gradient(90deg, #f4f2fa 0 2px, transparent 2px 5px, #f4f2fa 5px 6px, transparent 6px 10px, #f4f2fa 10px 13px, transparent 13px 15px); }
+  .pill { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1rem; padding: .95rem 1.6rem; border-radius: 999px; font-family: var(--display); font-size: .8rem; font-weight: 700; letter-spacing: .03em; white-space: nowrap; background: var(--gg); color: #1c1405; transition: transform .25s, box-shadow .25s; }
+  .pill i { font-style: normal; transition: transform .25s; }
+  .link:hover .pill { transform: translateY(-2px); box-shadow: 0 0 36px rgba(240, 198, 116, .5); }
+  .link:hover .pill i { transform: translateX(4px); }
+  @media (max-width: 760px) {
+    .tk { grid-template-columns: 1fr; }
+    .stub { border-left: 0; border-top: 2px dashed rgba(240, 198, 116, .45); }
+    .stub::after { left: auto; right: -15px; top: -15px; bottom: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link:hover .tk.in, .link:hover .pill, .link:hover .pill i { transform: none; }
+  }
+</style>
