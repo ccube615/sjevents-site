@@ -3,13 +3,15 @@
 Public informational site for SJ Events (Nashville). Astro 6, static, deployed to
 GitHub Pages on every push to `main`. Custom domain: `public/CNAME`.
 
-## Add event photos
-1. Put photos in `src/assets/gallery/<album-slug>/` (jpg, png or webp). They are
-   resized and optimized at build time, sorted by file name.
-2. Name one `cover.jpg` to choose the album cover (otherwise the first photo is used).
-3. New album? Add `{ slug, title, date?, venue?, blurb? }` to `src/data/gallery.ts`
-   (a folder that is not listed still shows up, titled from its folder name).
-4. Commit and push. The site redeploys in about a minute.
+## Event photos
+Photos are picked in the SJ Events photo picker (a Claude artifact). They are exported
+already resized to WebP with `sjevents-photos/export_picks.py`:
+- full size (1600 px) goes in `public/photos/<slug>/NNN.webp`
+- thumbnails (600 px) go in `public/photos/<slug>/t/NNN.webp`
+- every photo is listed in `src/data/photos.json`
+
+Album titles, dates and order (newest first) are in `src/data/gallery.ts`. The first
+photo in an album is its cover. Commit and push, and the site redeploys in about two minutes.
 
 ## Edit text and contact details
 - Contact (email, phone, Instagram, Facebook): `src/data/site.ts`
