@@ -13,8 +13,6 @@ export const venues = [
   'W Nashville',
   'The Twelve Thirty Club',
   'The Hampton Social',
-  'Karma',
-  'Scene Nightclub',
 ];
 
 // month/day place each party on the homepage year line; `when` is the label shown.

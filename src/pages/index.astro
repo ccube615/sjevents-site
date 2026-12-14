@@ -13,7 +13,8 @@ import { getFeatured } from '../data/featured';
 
 const all = getAlbums();
 const photoCount = all.reduce((n, a) => n + a.photos.length, 0);
-const marquee = [...venues, ...venues];
+// Repeated four times so the strip fills wide screens; the loop slides by half its width.
+const marquee = [...venues, ...venues, ...venues, ...venues];
 const names = [...parties, ...parties].map((p) => p.name);
 // Oldest night first, so the chart reads left to right in time.
 const bars = [...all].reverse().map((a) => ({ label: `${a.title}, ${a.date}`, n: a.photos.length }));
