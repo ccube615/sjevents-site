@@ -6,6 +6,7 @@ import manifest from './photos.json';
 export type Album = { slug: string; title: string; date: string; venue?: string };
 
 export const albums: Album[] = [
+  { slug: 'kane-brown-christmas-party-2026', title: 'Kane Brown Christmas Party', date: 'December 2026' },
   { slug: 'christmas-and-cocktails-2025', title: 'Christmas & Cocktails', date: 'December 2025' },
   { slug: 'memorial-day-pool-party-2023', title: 'Memorial Day Pool Party', date: 'May 2023', venue: 'Virgin Hotels Nashville' },
   { slug: 'bar-east-rooftop-2023', title: 'Bar East Rooftop', date: 'April 2023', venue: 'Bar East' },
