@@ -18,6 +18,12 @@ The two drifting rows of photos under "Past nights" come from one hand-picked li
 `src/data/featured.ts` (30 to 40 photos, any party). Each line is `<album-slug>/<file>`,
 e.g. `halloween-2022/059.webp`. Swap a line to change a photo; the order is the slider order.
 
+Suri picks these in the **Homepage slider photos** page (a Claude artifact:
+https://claude.ai/artifact/Fdp4cM4pAKSH1gP4dK6rLd). The picks save to that page's database
+(doc `slider/picks`). To put them on the site, Claude reads that doc, saves the ids to a JSON file,
+then runs `node scripts/apply-slider-picks.mjs <file>`, builds and pushes. The picker's photo sheets
+are made by `sjevents-photos/slider-picker/build.py` (re-run it and republish after adding albums).
+
 ## Hero video
 `public/video/hero-wide.mp4` (desktop, three clips side by side) and `hero-tall.mp4`
 (phones), muted loops with no sound track, plus a `.jpg` poster for each.
