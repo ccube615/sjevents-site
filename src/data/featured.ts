@@ -1,8 +1,8 @@
 import manifest from './photos.json';
 
 // The homepage photo slider. One flat list, not grouped by party: each entry is
-// '<album-slug>/<file>' from public/photos. Order here is the order on the slider
-// (the list is split in half across the two rows). Aim for 30 to 50 photos.
+// '<album-slug>/<file>' from public/photos. The slider shows them in a random order
+// (reshuffled on every build), split in half across the two rows. Aim for 30 to 50 photos.
 // To swap a photo: open it in the gallery, note the album and the file number, edit the line.
 export const featured = [
   'christmas-and-cocktails-2025/012.webp',
@@ -56,8 +56,25 @@ export const featured = [
 
 const photos = manifest as Record<string, { f: string; w: number; h: number }[]>;
 
+// Random order, picked fresh on every build: shuffle, then spread the nights out so
+// two photos from the same party rarely sit side by side.
+function mix(ids: string[]) {
+  const a = [...ids];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  const album = (id: string) => id.split('/')[0];
+  for (let i = 1; i < a.length; i++) {
+    if (album(a[i]) !== album(a[i - 1])) continue;
+    const k = a.findIndex((x, n) => n > i && album(x) !== album(a[i - 1]) && (n + 1 >= a.length || album(a[n + 1]) !== album(a[i])));
+    if (k > i) [a[i], a[k]] = [a[k], a[i]];
+  }
+  return a;
+}
+
 export function getFeatured() {
-  return featured.flatMap((id) => {
+  return mix(featured).flatMap((id) => {
     const [slug, f] = id.split('/');
     const p = photos[slug]?.find((x) => x.f === f);
     if (!p) return [];
