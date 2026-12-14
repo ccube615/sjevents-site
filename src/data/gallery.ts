@@ -23,7 +23,6 @@ export const albums: Album[] = [
   { slug: 'pool-party-2018', title: 'Pool Party', date: 'May 2018' },
   { slug: 'white-affair-citizen-2018', title: 'The White Affair', date: 'May 2018', venue: 'Citizen' },
   { slug: 'christmas-and-cocktails-2017', title: 'Christmas & Cocktails', date: 'December 2017' },
-  { slug: 'white-affair-pastime', title: 'The White Affair', date: 'September 2017', venue: 'Pastime' },
 ];
 
 export type Photo = { full: string; thumb: string; w: number; h: number };

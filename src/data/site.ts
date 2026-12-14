@@ -1,6 +1,6 @@
 // Contact details shown on the site. Leave a field empty to hide it.
 export const contact = {
-  email: 'suri@sjevents.vip',
+  email: 'hello@sjevents.vip',
   phone: '(615) 200-8774',
   instagram: '',  // handle without @, e.g. 'sjevents'
   facebook: '',   // full URL
