@@ -6,10 +6,10 @@ import manifest from './photos.json';
 export type Album = { slug: string; title: string; date: string; venue?: string };
 
 export const albums: Album[] = [
-  { slug: 'kane-brown-christmas-party-2026', title: 'Kane Brown Christmas Party', date: 'December 2026' },
+  { slug: 'kane-brown-christmas-party-2026', title: 'Christmas & Cocktails @ Dusk Club', date: 'December 2026' },
   { slug: 'christmas-and-cocktails-2025', title: 'Christmas & Cocktails', date: 'December 2025' },
   { slug: 'memorial-day-pool-party-2023', title: 'Memorial Day Pool Party', date: 'May 2023', venue: 'Virgin Hotels Nashville' },
-  { slug: 'bar-east-rooftop-2023', title: 'Bar East Rooftop', date: 'April 2023', venue: 'Bar East' },
+  { slug: 'bar-east-rooftop-2023', title: 'Bar East Rooftop Grand Opening', date: 'April 2023', venue: 'Bar East' },
   { slug: '12-30-club-brunch-2023', title: 'The Twelve Thirty Club Brunch', date: 'April 2023', venue: 'The Twelve Thirty Club' },
   { slug: 'hotel-fraye-soft-launch', title: 'Hotel Fraye Soft Launch', date: 'January 2023', venue: 'Hotel Fraye' },
   { slug: 'nye-2023', title: "New Year's Eve", date: 'Ringing in 2023' },
@@ -18,7 +18,7 @@ export const albums: Album[] = [
   { slug: 'all-black-party-2022', title: 'Blackout', date: 'September 2022' },
   { slug: 'christmas-and-cocktails-2021', title: 'Christmas & Cocktails', date: 'December 2021' },
   { slug: 'blackout-2019', title: 'Blackout', date: 'October 2019' },
-  { slug: 'red-white-and-boom-2019', title: 'Red, White & Boom', date: 'July 2019' },
+  { slug: 'red-white-and-boom-2019', title: 'Red, White and Boom', date: 'July 2019' },
   { slug: 'all-white-party-2019', title: 'White Party', date: 'May 2019' },
   { slug: 'pool-party-2018', title: 'Pool Party', date: 'May 2018' },
   { slug: 'white-affair-citizen-2018', title: 'The White Affair', date: 'May 2018', venue: 'Citizen' },

@@ -20,7 +20,7 @@ export const venues = [
 // month/day place each party on the homepage year line; `when` is the label shown.
 export const parties = [
   { name: 'White Party', line: 'Head-to-toe white, a room full of light, and bass that never lets up.', hue: 0, month: 5, day: 16, when: 'May' },
-  { name: 'Fourth of July', line: 'Fireworks over Nashville, house music under them.', hue: 210, month: 7, day: 4, when: 'July 4' },
+  { name: 'Red, White and Boom', line: 'Fireworks over Nashville, house music under them.', hue: 210, month: 7, day: 4, when: 'July 4' },
   { name: 'Blackout', line: 'Dark tones, deep bass, and a dress code that means business.', hue: 280, month: 9, day: 16, when: 'September' },
   { name: 'Halloween', line: 'The city in costume, visuals on every wall, and a dance floor that turns wicked.', hue: 25, month: 10, day: 31, when: 'October' },
   { name: 'Christmas & Cocktails', line: 'Festive lights, holiday edits, and a room that glows until close.', hue: 140, month: 12, day: 12, when: 'December' },

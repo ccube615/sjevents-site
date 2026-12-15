@@ -4,7 +4,7 @@ const { photos, nights, bars } = Astro.props;
 const max = Math.max(...bars.map((b) => b.n), 1);
 const dots = Array.from({ length: 50 });
 const six = [
-  { h: 40, c: 0 }, { h: 65, c: 280 }, { h: 50, c: 25 },
+  { h: 40, c: 0 }, { h: 72, c: 188 }, { h: 65, c: 280 }, { h: 50, c: 25 },
   { h: 90, c: 210 }, { h: 60, c: 140 }, { h: 100, c: 45 },
 ];
 ---
@@ -48,8 +48,8 @@ const six = [
     </div>
 
     <div class="tile t-parties card reveal">
-      <strong data-count="6">6</strong>
-      <span class="cap">Signature parties every year</span>
+      <strong data-count="7">7</strong>
+      <span class="cap">Signature events annually, plus additional exclusive events throughout the year.</span>
       <div class="six" aria-hidden="true">
         {six.map((b, i) => <i style={`--h:${b.h}%; --c:${b.c}; --n:${i}`}></i>)}
       </div>
